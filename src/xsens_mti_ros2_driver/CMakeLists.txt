@@ -98,51 +98,27 @@ add_dependencies(xsens_mti_node xspublic ${PROJECT_NAME})
 #   $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/rosidl_generator_cpp> 
 #   $<INSTALL_INTERFACE:include>)
 
-ament_target_dependencies(xsens_mti_node 
-	rclcpp
-	tf2
-	tf2_ros
-	std_msgs
-	geometry_msgs
-	sensor_msgs
-	nav_msgs
-	nmea_msgs
-	mavros_msgs
-	rosidl_default_runtime
-)
+rosidl_get_typesupport_target(cpp_typesupport_target "${PROJECT_NAME}" "rosidl_typesupport_cpp")
 
-# Handle typesupport linking differently based on ROS distro
-if(${ROS_DISTRO} STREQUAL "foxy")
-  # For Foxy, directly link to the generated libraries
-  target_link_libraries(xsens_mti_node
-    ${CMAKE_BINARY_DIR}/libxsens_mti_ros2_driver__rosidl_typesupport_cpp.so
-  )
-  
-  # Make sure the executable depends on message generation
-  add_dependencies(xsens_mti_node 
-    ${PROJECT_NAME}__rosidl_typesupport_cpp
-  )
-  
-  # Add generated interfaces directory to include path
-  target_include_directories(xsens_mti_node PUBLIC
-    ${CMAKE_CURRENT_BINARY_DIR}/rosidl_generator_cpp
-  )
-else()
-  # For Humble and later, use the built-in typesupport target function
-  rosidl_get_typesupport_target(cpp_typesupport_target "${PROJECT_NAME}" "rosidl_typesupport_cpp")
-  target_link_libraries(xsens_mti_node "${cpp_typesupport_target}")
-endif()
+target_link_libraries(xsens_mti_node 
+  "${cpp_typesupport_target}"
+	rclcpp::rclcpp
+	tf2::tf2
+	tf2_ros::tf2_ros
 
-target_link_libraries(
-	xsens_mti_node
+	${std_msgs_TARGETS}
+	${geometry_msgs_TARGETS}
+	${sensor_msgs_TARGETS}
+  ${nav_msgs_TARGETS}
+	${nmea_msgs_TARGETS}
+  ${mavros_msgs_TARGETS}
+
 	xscontroller
 	xscommon
 	xstypes
 	pthread
 	dl
 )
-
-
 
 #############
 ## Install ##
